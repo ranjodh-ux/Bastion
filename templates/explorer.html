@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'engine_notes.html' import engine_note, engine_reference with context %}
+{% block content %}
+<div class="page-heading reveal"><div><p class="eyebrow">Current access across your estate</p><h1>Access explorer</h1><p>{{ 'Start with a person or a database object. Follow the links to explore the same access from either direction.' if actor.role=='admin' else 'Explore your current access by person or database object.' }}</p></div><a class="button outline" href="{{ url_for('permissions') }}">Open permission register</a></div>
+<nav class="explorer-tabs reveal" aria-label="Exploration direction">
+<a href="{{ url_for('access_explorer',by='person',id=selected_id if mode=='person' else none) }}" class="{{ 'current-tab' if mode=='person' }}" {{ 'aria-current=page' if mode=='person' }}>By person</a>
+<a href="{{ url_for('access_explorer',by='object',id=selected_id if mode=='object' else none) }}" class="{{ 'current-tab' if mode=='object' }}" {{ 'aria-current=page' if mode=='object' }}>By database object</a>
+</nav>
+<div class="explorer-layout">
+<section class="panel explorer-directory reveal" aria-label="{{ 'People' if mode=='person' else 'Database objects' }}">
+<div class="directory-heading"><h2>{{ 'People' if mode=='person' else 'Database objects' }}</h2><span class="badge">{{ entries|length }}</span></div>
+<label class="directory-search-label">Find {{ 'a person' if mode=='person' else 'an object' }}<input type="search" data-directory-search placeholder="{{ 'Search name or email' if mode=='person' else 'Search object or engine' }}" aria-controls="explorer-directory"></label>
+<div id="explorer-directory" class="directory-list">
+{% for entry in entries %}<a data-directory-entry href="{{ url_for('access_explorer',by=mode,id=entry.id) }}" class="directory-entry {{ 'selected-entry' if selected_id==entry.id }}" {% if selected_id==entry.id %}aria-current="true"{% endif %}>
+<strong>{{ entry.name }}</strong><small>{{ entry.email if mode=='person' else entry.engine }}</small>
+{% set count=directory_counts.get(entry.id,[])|length %}
+<span>{% if mode=='person' %}{{ count }} {{ 'object' if count==1 else 'objects' }} accessible{% elif actor.role=='admin' %}{{ count }} {{ 'person' if count==1 else 'people' }} with active access{% else %}{{ 'You have active access' if count else 'You have no active access' }}{% endif %}</span>
+</a>{% else %}<p class="muted">No registered users yet.</p>{% endfor %}
+</div><p data-directory-empty class="muted" hidden>No matches. Try a different search.</p>
+</section>
+<div class="explorer-results">
+{% if selected %}
+<section class="panel explorer-summary reveal"><p class="eyebrow">{{ 'Person' if mode=='person' else 'Database object' }}</p><h2>{{ selected.name }}</h2><p class="muted">{{ selected.email if mode=='person' else selected.engine ~ ' / ' ~ selected.description }}</p>
+<div class="explorer-totals"><div><strong>{{ groups|length }}</strong><span>{{ 'Database objects accessible' if mode=='person' else ('People with access' if actor.role=='admin' else 'Your accounts with access') }}</span></div><div><strong>{{ grant_count }}</strong><span>Active grant sources</span></div></div>
+<p class="explorer-scope">{{ 'Combines active direct grants and inherited role/group grants.' if actor.role=='admin' else 'Showing your own access only.' }} Permission levels follow the sample policy.</p>
+</section>
+<section class="panel reveal"><div class="panel-heading"><h2>{{ 'What can this person access?' if mode=='person' else ('Who can access this object?' if actor.role=='admin' else 'Your access to this object') }}</h2></div>
+{% if groups %}<div class="table-wrap"><table class="explorer-table"><thead><tr><th>{{ 'Database object' if mode=='person' else 'Person' }}</th><th>Effective permission</th><th>Next grant expiry</th></tr></thead><tbody>
+{% for group in groups %}<tr>
+<td><a class="explorer-crosslink" href="{{ url_for('access_explorer',by='object' if mode=='person' else 'person',id=group.id) }}">{{ group.label }}</a><small>{{ group.subtitle }}</small></td>
+<td><span class="role-chip">{{ group.level }}</span><small>{{ levels[group.level] }}</small>{{ engine_note(group.subtitle if mode=='person' else selected.engine,group.level) }}</td>
+<td><span class="badge active">{{ 'Expiring soon' if group.expires_at-now<=600 else 'Active' }}</span><small data-countdown="{{ group.expires_at }}"></small><small>{{ group.expires_at|utc }}</small></td>
+</tr><tr class="explorer-source-row"><td colspan="3"><details><summary>{{ group.grants|length }} {{ 'grant source' if group.grants|length==1 else 'grant sources' }} supporting this access</summary>
+{% for grant in group.grants %}<div class="source-record"><div><strong>{{ 'Role grant' if grant.source_kind=='Inherited' else 'Grant' }} #{{ grant.id }} / {{ grant.level }}</strong><span>{% if grant.source_kind=='Inherited' %}Inherited from {{ grant.principal_kind|lower }} {{ grant.principal_name }}{% elif grant.request_id %}Approved request #{{ grant.request_id }}{% else %}Direct administrative grant{% endif %}</span></div><div><span>Granted by {{ grant.granted_by_email }}</span><span>Ends {{ grant.expires_at|utc }}</span></div></div>
+<div class="provenance-block"><p class="field-note">Complete permission path{{ 's' if grant.paths|length>1 }}</p><ol class="provenance-paths">
+{% if grant.source_kind=='Inherited' %}{% for path in grant.paths %}<li>{{ grant.person_name }} &gt; {{ path }} &gt; {{ grant.level }} on {{ grant.asset_name }}</li>{% endfor %}{% else %}<li>{{ grant.person_name }} &gt; {{ 'Approved request #' ~ grant.request_id if grant.request_id else 'Direct grant #' ~ grant.id }} &gt; {{ grant.level }} on {{ grant.asset_name }}</li>{% endif %}
+</ol>{% if grant.paths|length>1 %}<p class="muted">Multiple membership paths reach this grant. It is counted once as an access source.</p>{% endif %}
+{% if actor.role=='admin' %}<a class="text-link" href="{{ url_for('grant_impact',kind='inherited' if grant.source_kind=='Inherited' else 'direct',ident=grant.id) }}">Preview revoking this grant</a>{% endif %}</div>
+{% endfor %}
+{% if group.grants|length>1 %}<p class="muted">The highest active level is shown above. Other active grants can continue to provide access when one ends.</p>{% endif %}
+</details></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty"><h3>No current access</h3><p>{{ 'This person has no active grants on the catalogued objects.' if mode=='person' else ('No registered users have active grants on this object.' if actor.role=='admin' else 'You have no active grants on this object.') }}</p><a href="{{ url_for('permission_requests') }}">Open access requests</a></div>{% endif %}
+</section>
+{% else %}<section class="panel empty reveal"><h2>Add your first user</h2><p>Registered users appear here so you can explore their access across the database estate.</p>{% if actor.role=='admin' %}<a class="button dark" href="{{ url_for('register') }}">Register a user</a>{% endif %}</section>{% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Admin account</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="account-page">
+  <header class="account-header">
+    <div class="wordmark">Database access governance</div>
+    <form action="{{ url_for('logout') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="secondary-button">Sign out</button>
+    </form>
+  </header>
+  <main class="account-content">
+    <p class="eyebrow">Administrator</p>
+    <h1>You are signed in.</h1>
+    <p class="account-description">Your admin account is ready.</p>
+    <section class="account-card" aria-labelledby="account-title">
+      <div class="card-title"><h2 id="account-title">Account details</h2><span class="active-badge">Active</span></div>
+      <dl>
+        <div><dt>Email address</dt><dd>{{ admin.email }}</dd></div>
+        <div><dt>Account created</dt><dd>{{ admin.created_at }} UTC</dd></div>
+        <div><dt>Last sign in</dt><dd>{{ admin.last_login_at }} UTC</dd></div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

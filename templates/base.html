@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><title>{{ page|title }}  /  Access workspace</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='workspace.css') }}"></head>
+<body class="workspace-body">
+<aside class="sidebar">
+<a class="sidebar-brand" href="{{ url_for('dashboard') }}"><span>Access<br><strong>workspace</strong></span></a>
+<p class="nav-label">Workspace</p>
+<nav aria-label="Main navigation">
+{% for endpoint,label,symbol in [('dashboard','Overview',''),('access_explorer','Access explorer',''),('permissions','Permissions',''),('roles_groups','Roles and groups',''),('permission_requests','Access requests',''),('approvals','Approvals',''),('risk_center','Risk Center',''),('audit','Audit history',''),('admin_management','Admin management','')] %}
+{% if endpoint not in ['approvals','admin_management','roles_groups','risk_center'] or actor and actor.role=='admin' %}
+<a class="{{ 'selected' if request.endpoint==endpoint else '' }}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+{% endif %}{% endfor %}
+</nav>
+<div class="sidebar-bottom"><p class="nav-label">Account</p><a class="account-link" href="{{ url_for('account_access') }}">Login / register </a>
+{% if actor %}<div class="identity"><span class="identity-avatar">{{ actor.email[0]|upper }}</span><div><strong>{{ actor.role|title }}</strong><small>{{ actor.email }}</small></div></div><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="sidebar-logout">Sign out</button></form>{% endif %}
+<p class="simulation-note">Prototype  /  Sample database objects<br>Access changes are simulated.</p></div>
+</aside>
+<div class="workspace-main"><header class="workspace-topbar"><span>Database access governance <span class="breadcrumb">/ {{ page|replace('_',' ')|title }}</span></span><span class="workspace-context">{{ 'Admin workspace' if actor and actor.role=='admin' else 'User workspace' }}</span></header>
+<main class="workspace-content">{% for msg in get_flashed_messages() %}<div class="notice success" role="status">{{ msg }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+<footer class="workspace-footer">Permission changes and decisions are saved to your audit history.<span>All times in UTC</span></footer></div>
+<script src="{{ url_for('static',filename='workspace.js') }}"></script></body></html>

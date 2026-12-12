@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>{{ 'Create admin account' if setup else 'Admin sign in' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="auth-layout">
+    <section class="intro">
+      <div class="wordmark">Database access governance</div>
+      <div class="intro-copy">
+        <p class="eyebrow">Administrator workspace</p>
+        <h1>Every permission.<br>A clear picture.</h1>
+        <p class="intro-description">Understand access. Review requests.<br>Keep a record of every decision.</p>
+      </div>
+      <div class="access-illustration" aria-hidden="true">
+        <div class="illustration-top"><span>Access overview</span></div>
+        <div class="illustration-head"><span>People & permissions</span><span class="mini-pill">Read access</span></div>
+        <div class="access-path"><span class="avatar">MP</span><span class="path-node">Support</span><span class="path-node database">orders</span></div>
+        <div class="illustration-bottom"> Inherited through a team role</div>
+      </div>
+      <p class="intro-footer">Visibility starts with knowing who has access.</p>
+    </section>
+
+    <section class="auth-panel" aria-labelledby="form-title">
+      <div class="form-wrap">
+        
+        <p class="eyebrow">{{ 'First-time setup' if setup else 'Welcome back' }}</p>
+        <h2 id="form-title">{{ 'Create your admin account' if setup else 'Sign in to your workspace' }}</h2>
+        <p class="form-description">{{ 'Set up your account to get started. Your details will be saved for future visits.' if setup else 'Enter your admin credentials to continue.' }}</p>
+
+        {% for message in get_flashed_messages() %}
+        <div class="notice success" role="status">{{ message }}</div>
+        {% endfor %}
+        {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="you@company.com" value="{{ email }}" maxlength="254" required autofocus>
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input id="password" name="password" type="password" autocomplete="{{ 'new-password' if setup else 'current-password' }}" {% if setup %}minlength="12"{% endif %} maxlength="128" required>
+            <button class="password-toggle" type="button" aria-controls="password" aria-pressed="false">Show</button>
+          </div>
+          {% if setup %}
+          <p class="input-help">Use 12-128 characters.</p>
+          <label for="confirm_password">Confirm password</label>
+          <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+          {% endif %}
+          <button class="primary-button" type="submit">{{ 'Create admin account' if setup else 'Sign in' }} </button>
+        </form>
+        {% if not setup %}<p class="register-link">Need a user account? <a href="{{ url_for('register') }}">Register here </a></p>{% endif %}
+        <p class="session-note">{{ 'You choose the credentials. Use them each time you sign in.' if setup else 'Your session stays active for up to 8 hours. Sign out when you are finished.' }}</p>
+      </div>
+      <p class="panel-footer">Admin access only</p>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='auth.js') }}"></script>
+</body>
+</html>
