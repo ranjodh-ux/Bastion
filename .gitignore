@@ -1,0 +1,26 @@
+# Local accounts, password hashes, session signing key and runtime state
+/data/
+
+# Python environments and generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime logs and local configuration
+*.log
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.key
+
+# Editor and operating system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
