@@ -21,7 +21,7 @@ To demonstrate the full flow, keep an admin signed in in one browser and registe
 
 Permission levels follow the sample policy displayed in the UI. Durations are 15 minutes, 1 hour, 4 hours, and 24 hours. They start at approval or direct grant time. The active_access SQL view excludes grants at their deadline, including while the app is closed. On the next HTTP request, expired grants are marked and their expiry events are recorded using the deadline timestamp. Countdown labels update each second and refresh at expiry.
 
-The existing admins table and saved credentials are preserved. New SQLite tables store registered users, database objects, requests, grants, and audit events. Four sample objects are supplied across PostgreSQL, SQL Server and MySQL labels. Access changes represent governance records in this local prototype. Target-engine permission execution is simulated.
+The existing admins table and saved credentials are preserved. New SQLite tables store registered users, database objects, requests, grants, and audit events. Administrators register database objects through Admin management. Fresh installations start with empty tables. Access changes represent governance records in this local prototype. Target-engine permission execution is simulated.
 
 Animations include page entry and slide-in on scroll. Reduced-motion preferences disable these effects.
 
@@ -85,3 +85,10 @@ The additive prototype calculation supports the sample workflow. Native evaluati
 Install dependencies with `python -m pip install -r requirements.txt` and run `python app.py`. On Windows, `start.cmd` also opens the browser. The first run creates the data directory, SQLite database and session key, then asks you to create your own admin credentials. The application has been tested with Python 3.13.
 
 The source repository excludes local accounts, password hashes, the session key, runtime logs and environment files through .gitignore. Keep your local data directory when updating the source. Use sample data when demonstrating the application.
+
+
+## Fresh start
+
+A fresh installation contains no accounts, registered database objects, permissions, memberships, requests, risk assessments or audit records. Startup creates the database schema and generates a new private session signing key. Create your first admin account, then register objects through Admin management and create user accounts to begin.
+
+Runtime data lives in the ignored data directory. The public source repository contains the application and schema. Database contents and session signing keys are local runtime files.

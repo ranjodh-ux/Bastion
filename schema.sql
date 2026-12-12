@@ -22,11 +22,6 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS assets (
  id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, engine TEXT NOT NULL, description TEXT NOT NULL
 );
-INSERT OR IGNORE INTO assets VALUES
- (1,'commerce.orders','PostgreSQL','Customer orders and checkout history'),
- (2,'commerce.products','PostgreSQL','Product catalogue and stock'),
- (3,'finance.invoices','SQL Server','Billing and invoice records'),
- (4,'analytics.events','MySQL','Application activity and reporting');
 CREATE TABLE IF NOT EXISTS access_requests (
  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
  asset_id INTEGER NOT NULL REFERENCES assets(id), level TEXT NOT NULL CHECK(level IN ('Read','Write','Manage')),

@@ -130,6 +130,24 @@ def install_workspace(app, db, actor, require_login):
         return render("admin", admins=db().execute("SELECT email,created_at,last_login_at FROM admins ORDER BY id").fetchall(),
                       users=db().execute("SELECT * FROM users ORDER BY id").fetchall())
 
+
+    @app.post("/admin/objects")
+    @admin_only
+    def register_object():
+        name=request.form.get("name","").strip()
+        engine=request.form.get("engine")
+        description=request.form.get("description","").strip()
+        if not 1<=len(name)<=120 or engine not in ("PostgreSQL","SQL Server","MySQL") or not 3<=len(description)<=500:
+            abort(400,"Enter an object name, supported engine and description of 3-500 characters.")
+        with db():
+            db().execute("BEGIN IMMEDIATE")
+            if db().execute("SELECT 1 FROM assets WHERE name=?",(name,)).fetchone():
+                abort(400,"An object with this name is already registered.")
+            db().execute("INSERT INTO assets(name,engine,description) VALUES(?,?,?)",(name,engine,description))
+            log("Database object registered",f"{name} / {engine}. {description}")
+        flash("Database object registered.")
+        return redirect(url_for("admin_management"))
+
     @app.route("/requests", methods=["GET","POST"])
     @require_login
     def permission_requests():
